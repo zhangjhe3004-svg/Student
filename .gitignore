@@ -10,6 +10,7 @@ config.yaml.bak-full
 *.7z
 
 # 运行产物与隐私数据
+runtime/
 assets/log/
 assets/dirty_videos.json
 .playwright-cli/

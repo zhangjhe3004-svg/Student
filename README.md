@@ -27,6 +27,8 @@
 | 多账号同刷 / 灵活配置文件 | ✅ |
 | 邮箱通知 / AI 自动答题 / 外置题库 | ✅ |
 | Docker 部署 | ❌（本修补版暂未提供） |
+| 未完整实现的平台自动回退原作者 `main.exe` | ✅ |
+| 原作者全平台源码随仓库附带（`third_party/`） | ✅ |
 
 ## 🎯 支持平台
 
@@ -67,6 +69,7 @@ python -X utf8 scripts/repair_dirty.py --scan --course 计算机组成原理
 - 检测节点改为原地实时进度条；卡片节流固定 1.5s，避免 HTTP 202 限流。
 - 新增 `repair_dirty.py`：对历史秒刷遗留的脏数据视频，用浏览器完整真实播放的方式回写服务端状态。
 - 启动批处理加入本仓库与原作者仓库地址。
+- 把原作者 `yatori-go-core` 全平台 Go 源码复制到 `third_party/`，供对照与二次开发；对 Python 端尚未完整实现的平台（微班、中国继续教育、智慧树、工学云、仓辉、中国大学MOOC 等），`runner.py` 自动改用原作者 `main.exe` 执行，保证每个平台都有可运行路径。用 `python scripts/platforms/runner.py --no-exe` 可关闭回退。
 
 ## 🤝 贡献
 
