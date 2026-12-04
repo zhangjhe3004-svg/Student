@@ -1,0 +1,23 @@
+# 真实配置（含账号密码），请勿提交
+config.yaml
+config_yinghua.yaml
+config.yaml.bak-full
+
+# 大文件（超过 GitHub 100MB 限制，请从 Release 下载）
+*.exe
+*.exe.bak
+*.zip
+*.7z
+
+# 运行产物与隐私数据
+assets/log/
+assets/dirty_videos.json
+.playwright-cli/
+*.bak
+*.bak-*
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db

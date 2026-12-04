@@ -1,0 +1,43 @@
+setting:
+  basicSetting:
+    completionTone: 1
+    colorLog: 1
+    logOutFileSw: 1
+    logLevel: 'INFO'
+    logModel: 0
+  emailInform:
+    sw: 0
+    SMTPHost: ''
+    SMTPPort: ''
+    userName: ''
+    password: ''
+  aiSetting:
+    aiType: 'TONGYI'
+    aiUrl: ''
+    model: ''
+    API_KEY: ''
+  apiQueSetting:
+    url: 'http://localhost:8083'
+  bbsReplySetting:
+    content: '1'
+users:
+  - accountType: 'XUEXITONG'
+    url: ''
+    account: '你的手机号'
+    password: '你的密码'
+    isProxy: 0
+    schoolId: 0
+    informEmails: []
+    coursesCustom:
+      studyTime: '10-30'
+      speed: '3'
+      shuffleSw: 0
+      cxNode: 1
+      fast: 0
+      autoExam: 0
+      cxChapterTestSw: 1
+      cxWorkSw: 1
+      cxExamSw: 1
+      examAutoSubmit: 0
+      excludeCourses: []
+      includeCourses: []
