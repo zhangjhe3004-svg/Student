@@ -1098,7 +1098,7 @@ def _study_one(client, course, node, att, defaults, lo, hi, speed,
 
 
 def run_course(client, course, lo, hi, speed, list_only, que_url="", bbs_content="1",
-               fast=False, cxnode=1, node_ids=None):
+               fast=False, cxnode=1):
     """学习一门课程。cxnode<=1 串行；>1 时同一课程内多个任务点并发提交。
 
     并发实现：先串行拉取所有节点卡片（卡片接口有 1.5s 节流且易触发 202，不可并发），
@@ -1108,16 +1108,7 @@ def run_course(client, course, lo, hi, speed, list_only, que_url="", bbs_content
     """
     name = course["name"]
     log("正在学习课程：【%s】" % name, "yellow")
-    all_nodes = client.chapters(course)
-    nodes = all_nodes
-    if node_ids:
-        wanted_nodes = set(str(x) for x in node_ids if str(x))
-        matched = [n for n in nodes if str(n.get("id")) in wanted_nodes]
-        if matched:
-            nodes = matched
-            log("已按课程链接中的章节 ID 限定到 %d 个知识点" % len(nodes), "cyan")
-        else:
-            log("课程链接中的章节 ID 未匹配到知识点，按整门课程处理", "yellow")
+    nodes = client.chapters(course)
     log("课程共 %d 个知识点" % len(nodes), "purple")
     if list_only:
         for n in nodes:
@@ -1230,7 +1221,7 @@ def run_course(client, course, lo, hi, speed, list_only, que_url="", bbs_content
 
 
 def run_user(user, list_only=False, que_url="", bbs_content="1",
-             fast=None, cxnode=None, client=None, course_ids=None, node_ids=None):
+             fast=None, cxnode=None):
     account_type = str(user.get("accountType","")).upper()
     if account_type != "XUEXITONG":
         log("跳过账号 %s：本工具只处理 XUEXITONG，当前为 %s" % (user.get("account"), account_type))
@@ -1244,26 +1235,19 @@ def run_user(user, list_only=False, que_url="", bbs_content="1",
         else parse_cxnode(custom.get("cxNode", 1), default=1)
     includes = custom.get("includeCourses") or []
     excludes = custom.get("excludeCourses") or []
-    if client is None:
-        client = XXTClient(user.get("account"), user.get("password"))
-        client.login()
-    else:
-        log("复用已登录会话（手机号验证码登录），跳过密码登录", "green")
+    client = XXTClient(user.get("account"), user.get("password"))
+    client.login()
     courses = client.courses()
     log("课程列表拉取完毕，共 %d 门课程" % len(courses), "purple")
     log("本次：%g 倍速，%s，%s，同时任务点 %d"
         % (speed, "只读模式" if list_only else "提交模式",
            "快速提交(秒刷)" if use_fast else "普通模式", use_cxnode), "yellow")
-    wanted_courses = set(str(x) for x in (course_ids or []) if str(x))
     for c in courses:
-        if wanted_courses and (str(c.get("courseid")) not in wanted_courses
-                               and str(c.get("clazzkey")) not in wanted_courses):
-            continue
         if not match_course(c["name"], includes, excludes):
             continue
         try:
             risk_hit = run_course(client, c, lo, hi, speed, list_only, que_url, bbs_content,
-                                  fast=use_fast, cxnode=use_cxnode, node_ids=node_ids)
+                                  fast=use_fast, cxnode=use_cxnode)
         except Exception as e:
             log("课程【%s】处理失败：%s" % (c["name"], e), "red")
             continue
