@@ -15,11 +15,11 @@
 
 ## 下载
 
-下载附件 `Student.zip`（脱敏源码包）并解压；如需给未完整实现的平台使用 `main.exe` 兜底，再单独下载附件 `main.exe` 放到解压目录根目录。然后：
+下载附件 `Student.zip`，解压后：
 
 1. 将 `config.example.yaml` 复制为 `config.yaml`；
 2. 用浏览器打开 `配置文件生成器.html` 填写账号并导出配置；
-3. 双击 `main.bat`（学习通/多平台）或 `start.bat`（英华课堂）启动；也可用 `手机验证码登录刷课.bat` 输入手机号和课程链接。
+3. 双击 `main.bat`（学习通/多平台）或 `start.bat`（英华课堂）启动。
 
 > 请勿把含账号密码的 `config.yaml` 上传到公开仓库。
 

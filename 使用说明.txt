@@ -287,5 +287,3 @@ setting:
 - 也可以直接输入课程名，按名称包含匹配。
 
 支持从 `config.yaml` 继承倍速、学习时段、题库、讨论回复内容、`fast`、`cxNode` 等设置。命令行可追加 `--list` 先只读检查，`--fast` 快速提交，`--cxnode 3` 设置并发数。该方式不会把密码写入任何配置文件。
-
-> 发布包说明：`Student.zip` 是脱敏源码包，不含 `config.yaml` 与 `main.exe`；需要 exe 兜底时，请把 Release 中单独提供的 `main.exe` 放到解压目录根目录。

@@ -42,13 +42,13 @@
 
 ### 可执行文件
 
-1. 到本仓库 [Releases](https://github.com/zhangjhe3004-svg/Student/releases) 下载 `Student.zip` 并解压；如需给未完整实现的平台使用 `main.exe` 兜底，再单独下载 `main.exe` 并放到解压目录根目录。
+1. 到本仓库 [Releases](https://github.com/zhangjhe3004-svg/Student/releases) 下载 `Student.zip` 并解压。
 2. 把 `config.example.yaml` 复制为 `config.yaml`，用浏览器打开 `配置文件生成器.html` 填写账号并导出配置。
 3. 双击 `main.bat` 启动**学习通及多平台**刷课；双击 `start.bat` 启动**英华课堂**修补版。
 4. 不想在 `config.yaml` 保存密码时，双击 `手机验证码登录刷课.bat`，按提示输入**手机号**和**课程链接**，短信验证码会在同一个窗口里提示输入。
 5. 两个常规批处理启动后都会显示本仓库地址与原作者地址。
 
-> 注意：`config.yaml` 含账号密码，**不要上传到任何公开仓库**。本仓库 `.gitignore` 已默认排除它。手机号验证码登录不会把密码写入配置。`Student.zip` 是脱敏源码包，不含 `config.yaml` 和 `main.exe`；`main.exe` 以独立附件提供。
+> 注意：`config.yaml` 含账号密码，**不要上传到任何公开仓库**。本仓库 `.gitignore` 已默认排除它。手机号验证码登录不会把密码写入配置。
 
 ### 源码运行
 
