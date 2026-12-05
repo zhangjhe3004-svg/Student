@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-学习通：手机号 + 短信验证码登录，按课程链接或数字选课刷课
+学习通：手机号 + 短信验证码登录，并按课程链接只刷指定课程
 =========================================================
 设计目标：
   1. 不依赖 config.yaml 里保存密码；手机号由 bat 输入，验证码由短信获取。
   2. 优先走网页登录协议（/num/phonecode + /fanyaloginbycode），无需浏览器。
   3. 若超星要求点选/滑块验证，自动降级为可见 Edge 浏览器：脚本填手机号、
      点“获取验证码”，用户在窗口里完成验证，再回到控制台输入短信验证码。
-  4. 登录成功后复用现有《超星刷课脚本.py》的进度条、并发、脏数据检测逻辑。
-  5. 两种选课方式：课程链接/课程名；或登录后列出课程，用数字序号选择。
+  4. 登录成功后复用现有《超星刷课脚本.py》的进度条、并发、脏数据检测逻辑，
+     只处理课程链接对应的课程，不碰其他课程。
 
 支持的课程链接：
   - 学生空间：https://mooc1.chaoxing.com/mycourse/studentstudy?courseId=...&clazzid=...&cpi=...
@@ -20,7 +20,6 @@
   python scripts/手机号验证码登录刷课.py --phone 手机号 --course-link 课程链接
   python scripts/手机号验证码登录刷课.py --phone 手机号 --course-link 课程链接 --code 123456
   python scripts/手机号验证码登录刷课.py --phone 手机号 --course-link 课程链接 --list
-  python scripts/手机号验证码登录刷课.py --phone 手机号 --select-course
 """
 import argparse
 import copy
@@ -355,38 +354,6 @@ def parse_course_link(raw):
     return result
 
 
-def parse_selection(text, total):
-    """解析课程序号输入：1 / 1,3,5 / 2-4 / all；返回 1..total 的序号列表。"""
-    raw = (text or "").strip().lower()
-    if not raw:
-        return []
-    if raw in ("all", "a", "*"):
-        return list(range(1, total + 1))
-
-    picked = []
-    seen = set()
-    for part in re.split(r"[,，\s]+", raw):
-        if not part:
-            continue
-        m = re.match(r"^(\d+)\s*[-~]\s*(\d+)$", part)
-        if m:
-            start, end = int(m.group(1)), int(m.group(2))
-            if start > end:
-                start, end = end, start
-            nums = range(start, end + 1)
-        elif part.isdigit():
-            nums = [int(part)]
-        else:
-            raise ValueError("无法识别的序号：%s" % part)
-        for n in nums:
-            if n < 1 or n > total:
-                raise ValueError("序号 %d 超出范围（1-%d）" % (n, total))
-            if n not in seen:
-                seen.add(n)
-                picked.append(n)
-    return sorted(picked)
-
-
 def load_config(path):
     if not path or not os.path.exists(path):
         return {}
@@ -431,12 +398,10 @@ def build_user(cfg, phone, course_info, args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="手机号验证码登录，按课程链接或数字序号刷课")
+    ap = argparse.ArgumentParser(description="手机号验证码登录并按课程链接刷课")
     ap.add_argument("--phone", default="", help="手机号；不传则在控制台询问")
     ap.add_argument("--course-link", "--course-url", dest="course_link", default="",
                     help="课程链接或课程名；不传则在控制台询问")
-    ap.add_argument("--select-course", action="store_true",
-                    help="登录后列出课程，用数字序号选择；与 --course-link 二选一")
     ap.add_argument("--code", default="", help="短信验证码；一般不用传，登录后按提示输入")
     ap.add_argument("--country-code", default="86", help="区号，默认 86")
     ap.add_argument("--config", default=CONFIG, help="配置文件路径，默认 config.yaml")
@@ -459,18 +424,14 @@ def main():
     if not re.match(r"^\d{11}$", phone):
         say("手机号格式不正确（应为 11 位数字）")
         sys.exit(1)
-    course_info = {}
-    if args.select_course:
-        say("数字选课模式：登录成功后会列出课程，再输入要刷的序号")
+    course_text = (args.course_link or input("请粘贴课程链接或输入课程名：").strip()).strip()
+    course_info = parse_course_link(course_text)
+    if course_info.get("courseid") or course_info.get("clazzid"):
+        say("课程链接解析：courseId=%s，clazzid=%s，cpi=%s，章节ID=%s"
+            % (course_info.get("courseid") or "-", course_info.get("clazzid") or "-",
+               course_info.get("cpi") or "-", course_info.get("nodeid") or "-"))
     else:
-        course_text = (args.course_link or input("请粘贴课程链接或输入课程名：").strip()).strip()
-        course_info = parse_course_link(course_text)
-        if course_info.get("courseid") or course_info.get("clazzid"):
-            say("课程链接解析：courseId=%s，clazzid=%s，cpi=%s，章节ID=%s"
-                % (course_info.get("courseid") or "-", course_info.get("clazzid") or "-",
-                   course_info.get("cpi") or "-", course_info.get("nodeid") or "-"))
-        else:
-            say("未解析到课程 ID，按课程名匹配：%s" % course_text)
+        say("未解析到课程 ID，按课程名匹配：%s" % course_text)
 
     cfg = load_config(args.config)
     setting = cfg.get("setting") or {}
@@ -506,45 +467,14 @@ def main():
         client = client_from_session(m, s, phone, uid)
         say("浏览器验证码登录成功（用户 ID：%s）" % (uid or "-"))
 
-    course_ids = []
-    node_ids = []
-    selected_names = []
-
-    if args.select_course:
-        courses = client.courses()
-        if not courses:
-            say("未拉取到课程列表，无法数字选课")
-            sys.exit(1)
-        say("登录成功，检测到 %d 门课程：" % len(courses))
-        for idx, c in enumerate(courses, 1):
-            print("  %2d. %s  [courseId=%s clazzid=%s cpi=%s]"
-                  % (idx, c.get("name") or "-", c.get("courseid") or "-",
-                     c.get("clazzkey") or "-", c.get("cpi") or "-"), flush=True)
-        try:
-            choice = input("请输入要刷的课程序号（如 1 或 1,3,5 或 2-4，all=全部）：").strip()
-            picked = parse_selection(choice, len(courses))
-        except ValueError as e:
-            say("序号输入有误：%s" % e)
-            sys.exit(1)
-        if not picked:
-            say("没有选择任何课程")
-            sys.exit(1)
-        for idx in picked:
-            c = courses[idx - 1]
-            selected_names.append(str(c.get("name") or idx))
-            for key in ("courseid", "clazzkey"):
-                val = str(c.get(key) or "")
-                if val and val not in course_ids:
-                    course_ids.append(val)
-        say("已选择 %d 门课程：%s" % (len(picked), "、".join(selected_names)))
-    else:
-        if course_info.get("courseid"):
-            course_ids.append(course_info["courseid"])
-        if course_info.get("clazzid"):
-            course_ids.append(course_info["clazzid"])
-        node_ids = [course_info["nodeid"]] if course_info.get("nodeid") else []
-
     user = build_user(cfg, phone, course_info, args)
+    course_ids = []
+    if course_info.get("courseid"):
+        course_ids.append(course_info["courseid"])
+    if course_info.get("clazzid"):
+        course_ids.append(course_info["clazzid"])
+    node_ids = [course_info["nodeid"]] if course_info.get("nodeid") else []
+
     say("开始处理指定课程；只读模式=%s" % ("是" if args.list else "否"))
     m.run_user(user,
                list_only=args.list,
