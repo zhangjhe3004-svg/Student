@@ -1,3 +1,5 @@
+使用英华课堂需要先把之前的config.yaml删除然后把config_yinghua.yaml更改为config.yaml
+
 # main 使用说明
 
 > 一个用于自动刷网课学时的工具。所有账号写在一个配置文件里，两个 bat 各管一片平台。
